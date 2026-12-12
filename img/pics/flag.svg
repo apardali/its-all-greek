@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640">
+<defs><radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#fdf6e4"/><stop offset="1" stop-color="#bfe0f7"/></radialGradient></defs>
+<rect width="640" height="640" fill="url(#bg)"/>
+
+<rect x="128" y="110" width="14" height="470" rx="6" fill="#c9a24a" stroke="#1b2a3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="135" cy="104" r="14" fill="#e9c35a" stroke="#1b2a3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<g><rect x="150" y="140" width="380" height="40" fill="#0d5eaf"/><rect x="150" y="180" width="380" height="40" fill="#ffffff"/><rect x="150" y="220" width="380" height="40" fill="#0d5eaf"/><rect x="150" y="260" width="380" height="40" fill="#ffffff"/><rect x="150" y="300" width="380" height="40" fill="#0d5eaf"/><rect x="150" y="340" width="380" height="40" fill="#ffffff"/><rect x="150" y="380" width="380" height="40" fill="#0d5eaf"/><rect x="150" y="420" width="380" height="40" fill="#ffffff"/><rect x="150" y="460" width="380" height="40" fill="#0d5eaf"/><rect x="150" y="140" width="200" height="200" fill="#0d5eaf"/>
+<rect x="150" y="220" width="200" height="40" fill="#fff"/><rect x="230" y="140" width="40" height="200" fill="#fff"/>
+<rect x="150" y="140" width="380" height="360" fill="none" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g></svg>

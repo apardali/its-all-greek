@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640">
+<defs><radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#fdf6e4"/><stop offset="1" stop-color="#bfe0f7"/></radialGradient></defs>
+<rect width="640" height="640" fill="url(#bg)"/>
+
+<rect x="282" y="120" width="76" height="440" rx="10" fill="#fffdf6" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 120 L 320 92" stroke="#1b2a3a" stroke-width="5"/>
+<path d="M320 40 C 300 70 300 92 320 96 C 340 92 340 70 320 40 Z" fill="#ffb02e" stroke="#1b2a3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M320 62 C 312 76 312 88 320 90 C 328 88 328 76 320 62 Z" fill="#fff3a0"/>
+<path d="M282 300 C 200 260 180 340 250 330 Z M358 300 C 440 260 460 340 390 330 Z" fill="#4fa3e0" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M300 315 L 250 440 L 280 430 L 300 470 Z M340 315 L 390 440 L 360 430 L 340 470 Z" fill="#4fa3e0" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="320" cy="312" r="22" fill="#2f86d6" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<g><circle cx="250" cy="250" r="15" fill="#ff8fb1" stroke="#1b2a3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="390" cy="250" r="15" fill="#ffd34d" stroke="#1b2a3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="225" cy="290" r="15" fill="#b48cff" stroke="#1b2a3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="415" cy="290" r="15" fill="#ff8fb1" stroke="#1b2a3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="320" cy="262" r="15" fill="#ffd34d" stroke="#1b2a3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>
+<g fill="#6aa84f"><ellipse cx="275" cy="272" rx="14" ry="6" transform="rotate(30 275 272)"/><ellipse cx="365" cy="272" rx="14" ry="6" transform="rotate(-30 365 272)"/><ellipse cx="235" cy="320" rx="14" ry="6" transform="rotate(10 235 320)"/><ellipse cx="405" cy="320" rx="14" ry="6" transform="rotate(-10 405 320)"/></g></svg>

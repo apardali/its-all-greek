@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>It’s All Greek to Me! · The Hilarious Greek Trivia Game</title>
+<meta name="description" content="It’s All Greek to Me! 250 hilarious trivia questions about Greek food, culture, myths, sayings and growing up Greek. Play on the TV, answer on your phone.">
+<meta name="theme-color" content="#1d5fa8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5fa8'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%2368b8f0'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%230b1e3d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Lilita+One&family=Russo+One&family=Playfair+Display:wght@800;900&family=DM+Sans:wght@400;600;800&family=Roboto:wght@400;500;700;900&family=Montserrat:wght@600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>.lg-words,.lg-art,.bg-wide{display:none}</style>
+<link rel="stylesheet" href="css/style.css?v=1796600000">
+</head>
+<body class="onsetup">
+<div id="splash" role="dialog" aria-label="It’s All Greek to Me!">
+ <div class="splash-art">
+  <picture><source media="(min-aspect-ratio: 7/5)" srcset="img/splash-wide.jpg"><img src="img/splash-tall.jpg" alt="It’s All Greek to Me! box art: Greek food, landmarks and a laughing Greek family" decoding="async"></picture>
+  <button type="button" id="elaMesa" class="ela"><span class="ela-gr" lang="el">Έλα μέσα!</span><span class="ela-en">Ela mesa!</span></button>
+ </div>
+</div>
+<script>
+// Splash: skip it for a phone that opened the QR join link.
+if (new URLSearchParams(location.search).get("join")) document.getElementById("splash").remove();
+else document.documentElement.classList.add("splashing");
+</script>
+<div class="bg photo greekbg" aria-hidden="true"></div>
+<div class="wrap">
+ <header class="marquee"><div class="bulbs" id="bulbs"></div>
+  <h1 class="logo" aria-label="It’s All Greek to Me!"><span class="lg-are">It’s all</span><span class="lg-line"><span class="lg-greek">GREEK</span></span><span class="lg-tome">to me!</span></h1>
+  <p>The hilarious Greek trivia game</p></header>
+
+ <section class="stage" id="setup">
+  <div class="gs">
+   <div class="gs-join">
+    <div class="gs-joinL"><strong>Playing on your phone?</strong><button type="button" id="toJoin" class="gs-gold">Join a game</button><small>Enter the room code shown on the TV <br>to join the game from your phone.</small></div>
+    <div class="gs-joinR"><span>Go to</span> <b class="siteAddr">apardali.github.io/its-all-greek</b><span class="gs-rc">Room code: <b>on the TV</b></span></div>
+   </div>
+   <h2 class="gs-h">Set up a game <svg class="gs-olive" viewBox="0 0 60 24" aria-hidden="true"><path d="M2 20C18 14 34 10 58 4" stroke="#7c9a3e" stroke-width="2" fill="none"/><g fill="#8fae4a"><ellipse cx="14" cy="13" rx="6" ry="2.6" transform="rotate(-35 14 13)"/><ellipse cx="22" cy="19" rx="6" ry="2.6" transform="rotate(20 22 19)"/><ellipse cx="30" cy="8" rx="6" ry="2.6" transform="rotate(-40 30 8)"/><ellipse cx="40" cy="12" rx="6" ry="2.6" transform="rotate(15 40 12)"/><ellipse cx="47" cy="3" rx="6" ry="2.6" transform="rotate(-30 47 3)"/></g><circle cx="36" cy="16" r="3" fill="#5d7a2a"/></svg></h2>
+   <div class="gs-modes" id="modePick">
+    <button type="button" class="gs-mode" data-v="host" aria-pressed="true"><b>TV + phones</b><small>This screen is the TV. Everyone answers on their phone.</small></button>
+    <button type="button" class="gs-mode" data-v="local" aria-pressed="false"><b>One screen</b><small>Take turns on this device. No phones needed.</small></button>
+   </div>
+   <div id="localPlayers" class="hide">
+      <label for="pname">Players</label>
+      <form id="addForm" class="row">
+       <input type="text" id="pname" placeholder="Player or team name" maxlength="18" autocomplete="off">
+       <button type="submit">Add</button>
+      </form>
+      <div class="chips" id="chips"></div>
+     </div>
+   <label class="gs-label">Category</label>
+   <div class="gs-cats" id="catPick">
+    <button type="button" class="gs-pill" data-v="food" aria-pressed="false"><i aria-hidden="true">🥙</i>Food &amp; Drink</button>
+    <button type="button" class="gs-pill" data-v="culture" aria-pressed="false"><i aria-hidden="true">🧿</i>Culture &amp; Superstitions</button>
+    <button type="button" class="gs-pill" data-v="myth" aria-pressed="false"><i aria-hidden="true">🏛️</i>History &amp; Mythology</button>
+    <button type="button" class="gs-pill" data-v="sayings" aria-pressed="false"><i aria-hidden="true">💬</i>Sayings &amp; Slang</button>
+    <button type="button" class="gs-pill" data-v="diaspora" aria-pressed="false"><i aria-hidden="true">🍁</i>Greeks in North America</button>
+    <button type="button" class="gs-pill" data-v="parents" aria-pressed="false"><i aria-hidden="true">🩴</i>Growing Up Greek</button>
+    <button type="button" class="gs-pill" data-v="pics" aria-pressed="false"><i aria-hidden="true">🔍</i>What Is It?</button>
+    <button type="button" class="gs-pill" data-v="night" aria-pressed="false"><i aria-hidden="true">🎉</i>Diaspora Night</button>
+    <button type="button" class="gs-pill gs-all" data-v="all" aria-pressed="true">Everything</button>
+   </div>
+   <div class="gs-row2">
+    <div><label class="gs-label" id="lvlLabel">Difficulty</label>
+     <div class="gs-pills" id="lvlPick">
+      <button type="button" class="gs-pill" data-v="1" aria-pressed="false">Easy</button>
+      <button type="button" class="gs-pill" data-v="2" aria-pressed="false">Medium</button>
+      <button type="button" class="gs-pill" data-v="3" aria-pressed="false">Hard</button>
+      <button type="button" class="gs-pill" data-v="mix" aria-pressed="true">Mixed</button>
+     </div></div>
+    <div><label class="gs-label" id="lenLabel">Questions</label>
+     <div class="gs-pills" id="lenPick">
+      <button type="button" class="gs-pill" data-v="10" aria-pressed="true">10</button>
+      <button type="button" class="gs-pill" data-v="20" aria-pressed="false">20</button>
+      <button type="button" class="gs-pill" data-v="30" aria-pressed="false">30</button>
+     </div></div>
+   </div>
+   <button type="button" class="gs-start" id="startBtn">Open the lobby</button>
+   <p class="status warn hide" id="setupWarn"></p>
+   <p class="gs-note"><span id="modeNote"></span> <span id="clipCount">Loading clips…</span></p>
+   <div class="gs-foot"><label class="langwrap"><span class="sr">Language</span><select id="langPick" aria-label="Language"></select></label><span><button class="ghost exit mutebtn" type="button" aria-label="Mute music" title="Music on/off (M)"><span class="mi"></span></button><a class="ghost exit btnlink" href="admin.html">Admin</a></span></div>
+  </div>
+  <div class="gs-url"><span class="siteAddr">apardali.github.io/its-all-greek</span></div>
+  <script>
+   // Show this game's own address (e.g. apardali.github.io/its-all-greek) wherever players are told where to go.
+   (function () { var a = (location.host + location.pathname).replace(/\/(index\.html)?$/, ""); if (location.host) document.querySelectorAll(".siteAddr").forEach(function (e) { e.textContent = a }) })();
+  </script>
+ </section>
+
+ <section class="stage hide" id="lobby">
+  <div class="meta"><span>Lobby</span><span class="row" style="gap:12px"><button class="ghost exit mutebtn" type="button" aria-label="Mute music" title="Music on/off (M)"><span class="mi"></span></button><button class="ghost exit" id="lobbyExit">Exit</button></span></div>
+  <div class="codebox">
+   <div class="qrwrap"><div class="qr" id="joinQR" aria-label="QR code to join"></div><div class="qrcap">Scan to join</div></div>
+   <div class="codeinfo"><div class="note" style="margin:0 0 4px">Room code</div><div class="code" id="roomCode">----</div>
+   <p class="howto" id="howto"></p></div></div>
+  <div class="lobbylist" id="lobbyList"></div>
+  <p class="status" id="lobbyNote" style="text-align:center">Waiting for players…</p>
+  <button class="start" id="hostGo" disabled>Start the game</button>
+ </section>
+
+ <section class="stage hide" id="join">
+  <div class="meta"><span>Join a game</span><button class="ghost exit" id="joinBack">Back</button></div>
+  <h2>Join the game on the TV</h2>
+  <form id="joinForm">
+   <label for="jname">Your name</label>
+   <input type="text" id="jname" maxlength="18" autocomplete="nickname" placeholder="Name or team" required style="width:100%">
+   <label for="jcode">Room code</label>
+   <input type="text" id="jcode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" required style="width:100%;text-transform:uppercase;letter-spacing:.3em;font-weight:800">
+   <button class="start" type="submit" id="joinBtn">Join</button>
+  </form>
+  <p class="status warn hide" id="joinWarn"></p>
+ </section>
+
+ <section class="stage hide" id="phone">
+  <div class="meta"><span id="phCode"></span><button class="ghost exit" id="phLeave">Leave</button></div>
+  <div class="me"><span id="phName"></span><span id="phScore">0 pts</span></div>
+  <div id="phBody"></div>
+ </section>
+
+ <section class="stage hide" id="play">
+  <div class="meta"><span id="qnum"></span><span class="row" style="gap:12px"><span id="pts"></span><button class="ghost exit mutebtn" type="button" aria-label="Mute music" title="Music on/off (M)"><span class="mi"></span></button><button class="ghost exit" id="exitBtn">Exit</button></span></div>
+  <div class="pgrid">
+   <div>
+    <div class="turn" id="turn"></div>
+    <span class="cat" id="cat"></span>
+    <div class="q" id="qtext"></div>
+    <div class="emoji hide" id="emoji"></div>
+    <figure class="pic hide" id="pic"><div class="picbox"><img alt="" id="picImg"></div><figcaption id="picCap"></figcaption></figure>
+    <div class="screen hide" id="screen"><video id="vid" playsinline controls preload="auto"></video></div>
+   </div>
+   <div>
+    <button class="hide" id="revealBtn">Show the answers</button>
+    <div id="answerArea">
+     <div class="timer"><div id="bar"></div></div>
+     <div class="opts" id="opts"></div>
+    </div>
+    <div class="result" id="result" aria-live="polite"></div>
+    <button class="next hide" id="nextBtn">Next question</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="stage hide" id="end">
+  <h2 id="winner"></h2>
+  <ol class="podium" id="podium"></ol>
+  <div class="row"><button id="againBtn">Play again</button><button class="ghost" id="newBtn">Change setup</button></div>
+ </section>
+
+ <div class="board" id="board"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="js/vendor/qrcode.js?v=1796600000"></script>
+<script type="module" src="js/game.js?v=1796600000"></script>
+</body>
+</html>

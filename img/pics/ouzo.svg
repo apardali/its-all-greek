@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640">
+<defs><radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#fdf6e4"/><stop offset="1" stop-color="#bfe0f7"/></radialGradient></defs>
+<rect width="640" height="640" fill="url(#bg)"/>
+
+<path d="M150 120 L 250 120 L 250 210 Q 290 240 290 300 L 290 540 Q 290 570 260 570 L 140 570 Q 110 570 110 540 L 110 300 Q 110 240 150 210 Z" fill="#cfe9df" fill-opacity=".8" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="150" y="90" width="100" height="40" rx="6" fill="#1d5fa8" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="120" y="340" width="160" height="130" rx="8" fill="#ffffff" stroke="#1b2a3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="200" y="418" text-anchor="middle" font-family="Georgia,'Times New Roman','DejaVu Serif',serif" font-size="44" font-weight="700" fill="#1d5fa8">ΟΥΖΟ</text>
+<path d="M360 290 L 520 290 L 505 560 Q 440 580 375 560 Z" fill="#eef7fb" fill-opacity=".9" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M368 400 L 512 400 L 505 556 Q 440 574 375 556 Z" fill="#f4f6f2"/>
+<path d="M360 290 L 520 290 L 505 560 Q 440 580 375 560 Z" fill="none" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="400" y="440" width="44" height="40" rx="6" fill="#ffffff" stroke="#9cc0d6" stroke-width="4" transform="rotate(12 422 460)"/>
+<rect x="452" y="470" width="40" height="38" rx="6" fill="#ffffff" stroke="#9cc0d6" stroke-width="4" transform="rotate(-10 472 489)"/></svg>

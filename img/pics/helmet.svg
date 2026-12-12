@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640">
+<defs><radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#fdf6e4"/><stop offset="1" stop-color="#bfe0f7"/></radialGradient></defs>
+<rect width="640" height="640" fill="url(#bg)"/>
+
+<path d="M320 70 C 210 70 160 160 160 270 L 160 420 Q 165 470 215 480 L 250 480 L 255 380 L 290 360 L 290 520 L 350 520 L 350 360 L 385 380 L 390 480 L 425 480 Q 475 470 480 420 L 480 270 C 480 160 430 70 320 70 Z" fill="#c8913a" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M200 300 Q 240 260 300 290 L 300 330 Q 250 310 200 340 Z M440 300 Q 400 260 340 290 L 340 330 Q 390 310 440 340 Z" fill="#2a1c10" stroke="#1b2a3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M180 230 Q 320 180 460 230" fill="none" stroke="#e9c06a" stroke-width="10"/>
+<path d="M320 70 Q 200 -10 130 60 Q 220 40 250 90" fill="#c0262d" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M320 70 Q 440 -10 510 60 Q 420 40 390 90" fill="#c0262d" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M200 150 Q 240 110 290 110" fill="none" stroke="#f3cf7d" stroke-width="12" stroke-linecap="round" opacity=".8"/></svg>

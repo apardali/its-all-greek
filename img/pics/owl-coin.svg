@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640">
+<defs><radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#fdf6e4"/><stop offset="1" stop-color="#bfe0f7"/></radialGradient></defs>
+<rect width="640" height="640" fill="url(#bg)"/>
+
+<circle cx="320" cy="320" r="235" fill="#bfc4c9" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="320" cy="320" r="205" fill="#d4d8dc" stroke="#9aa1a8" stroke-width="5"/>
+<path d="M270 470 Q 220 380 250 300 Q 270 230 320 225 Q 380 230 395 300 Q 410 390 360 470 Z" fill="#a7adb3" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="295" cy="285" r="34" fill="#eef0f2" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="350" cy="285" r="34" fill="#eef0f2" stroke="#1b2a3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="297" cy="287" r="14" fill="#1b2a3a"/><circle cx="348" cy="287" r="14" fill="#1b2a3a"/>
+<path d="M314 300 L 322 330 L 330 300 Z" fill="#7a8087" stroke="#1b2a3a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="none" stroke="#7a8087" stroke-width="4"><path d="M282 360 q 12 10 24 0"/><path d="M312 360 q 12 10 24 0"/><path d="M297 385 q 12 10 24 0"/><path d="M327 385 q 12 10 24 0"/><path d="M290 410 q 12 10 24 0"/><path d="M320 410 q 12 10 24 0"/><path d="M305 435 q 12 10 24 0"/></g>
+<path d="M440 210 Q 470 260 450 320 M455 225 l 20 -8 M460 255 l 20 -4 M458 285 l 20 2" fill="none" stroke="#6aa84f" stroke-width="7" stroke-linecap="round"/>
+<text x="470" y="430" font-family="Georgia,'Times New Roman','DejaVu Serif',serif" font-size="58" font-weight="700" fill="#7a8087">ΑΘΕ</text></svg>
