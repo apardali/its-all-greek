@@ -1,9 +1,9 @@
 // Background music: three original tunes in Greek dance styles, played live with Web Audio
-// (no audio files, nothing to license). They rotate while the game is on:
-//   1. "Village Sirtaki"  – hasapiko/sirtaki in 2/4, D minor. Starts slow and speeds up every time round,
-//                           with handclaps once it gets fast, then starts over slowly.
+// (no audio files, nothing to license). They rotate in this order while the game is on:
+//   1. "Tsifteteli"       – hijaz on D over a doumbek groove.
 //   2. "Kalamatianos"     – the 7/8 (3+2+2) circle dance, G major.
-//   3. "Tsifteteli"       – hijaz on D over a doumbek groove.
+//   3. "Village Sirtaki"  – hasapiko/sirtaki in 2/4, D minor. Starts slow and speeds up every time round,
+//                           with handclaps once it gets fast, then starts over slowly.
 // Instruments: bouzouki (double-course pluck with tremolo on long notes), rhythm bouzouki, bass,
 // doumbek (dum / tek) and claps.
 const VOL = 0.34;
@@ -17,6 +17,28 @@ const MIN = [0, 3, 7], MAJ = [0, 4, 7];
 // ---- the tunes. Notes are semitones from D4 (D=0 E=2 F=3 F#=4 G=5 A=7 Bb=8 B=9 C=10 D5=12 ...).
 // Each bar: melody as [note, length in units] (null = rest) and its chord [root, quality].
 const SONGS = [
+  { name: "Tsifteteli", unitsPerBar: 16, unit: 1 / 4, bpm: 112, loops: 4,
+    drums: "D..tt.t.D.t.tt..", bass: [0, 6, 8], chordAt: [4, 12],
+    bars: [
+      [[[12, 2], [13, 2], [16, 4], [17, 2], [16, 2], [13, 4]], [0, MAJ]],
+      [[[12, 4], [10, 2], [8, 2], [7, 8]], [0, MAJ]],
+      [[[8, 2], [7, 2], [5, 2], [4, 2], [5, 4], [7, 4]], [5, MIN]],
+      [[[1, 2], [4, 2], [1, 2], [0, 2], [0, 8]], [0, MAJ]],
+      [[[7, 2], [8, 2], [10, 2], [12, 2], [13, 4], [12, 4]], [10, MIN]],
+      [[[10, 2], [8, 2], [7, 2], [8, 2], [7, 8]], [0, MAJ]],
+      [[[5, 2], [7, 2], [8, 2], [7, 2], [5, 2], [4, 2], [1, 4]], [5, MIN]],
+      [[[4, 2], [1, 2], [0, 4], [0, 8]], [0, MAJ]]] },
+  { name: "Kalamatianos", unitsPerBar: 7, unit: 1 / 2, bpm: 168, loops: 4,
+    drums: "D..t.t.", bass: [0], chordAt: [3, 5],
+    bars: [
+      [[[5, 1], [9, 1], [12, 1], [14, 2], [12, 2]], [5, MAJ]],
+      [[[10, 1], [9, 1], [7, 1], [9, 2], [5, 2]], [5, MAJ]],
+      [[[7, 1], [9, 1], [10, 1], [12, 2], [9, 2]], [0, MAJ]],
+      [[[7, 3], [5, 2], [4, 2]], [0, MAJ]],
+      [[[5, 1], [9, 1], [12, 1], [17, 2], [16, 2]], [5, MAJ]],
+      [[[14, 1], [16, 1], [17, 1], [14, 2], [10, 2]], [10, MAJ]],
+      [[[9, 1], [10, 1], [12, 1], [10, 2], [7, 2]], [0, MAJ]],
+      [[[5, 3], [5, 4]], [5, MAJ]]] },
   { name: "Village Sirtaki", unitsPerBar: 16, unit: 1 / 4, bpm: 88, accel: 10, maxBpm: 152, loops: 7,
     drums: "D...t.t.D...t.tt", bass: [0, 8], chordAt: [4, 12],
     bars: [
@@ -36,29 +58,7 @@ const SONGS = [
       [[[7, 2], [12, 2], [10, 2], [8, 2], [7, 2], [5, 2], [3, 2], [5, 2]], [0, MIN]],
       [[[7, 4], [5, 2], [3, 2], [2, 4], [3, 4]], [5, MIN]],
       [[[2, 2], [3, 2], [2, 2], [0, 2], [-1, 2], [0, 2], [2, 4]], [7, MAJ]],
-      [[[0, 12], [null, 4]], [0, MIN]]] },
-  { name: "Kalamatianos", unitsPerBar: 7, unit: 1 / 2, bpm: 168, loops: 4,
-    drums: "D..t.t.", bass: [0], chordAt: [3, 5],
-    bars: [
-      [[[5, 1], [9, 1], [12, 1], [14, 2], [12, 2]], [5, MAJ]],
-      [[[10, 1], [9, 1], [7, 1], [9, 2], [5, 2]], [5, MAJ]],
-      [[[7, 1], [9, 1], [10, 1], [12, 2], [9, 2]], [0, MAJ]],
-      [[[7, 3], [5, 2], [4, 2]], [0, MAJ]],
-      [[[5, 1], [9, 1], [12, 1], [17, 2], [16, 2]], [5, MAJ]],
-      [[[14, 1], [16, 1], [17, 1], [14, 2], [10, 2]], [10, MAJ]],
-      [[[9, 1], [10, 1], [12, 1], [10, 2], [7, 2]], [0, MAJ]],
-      [[[5, 3], [5, 4]], [5, MAJ]]] },
-  { name: "Tsifteteli", unitsPerBar: 16, unit: 1 / 4, bpm: 112, loops: 4,
-    drums: "D..tt.t.D.t.tt..", bass: [0, 6, 8], chordAt: [4, 12],
-    bars: [
-      [[[12, 2], [13, 2], [16, 4], [17, 2], [16, 2], [13, 4]], [0, MAJ]],
-      [[[12, 4], [10, 2], [8, 2], [7, 8]], [0, MAJ]],
-      [[[8, 2], [7, 2], [5, 2], [4, 2], [5, 4], [7, 4]], [5, MIN]],
-      [[[1, 2], [4, 2], [1, 2], [0, 2], [0, 8]], [0, MAJ]],
-      [[[7, 2], [8, 2], [10, 2], [12, 2], [13, 4], [12, 4]], [10, MIN]],
-      [[[10, 2], [8, 2], [7, 2], [8, 2], [7, 8]], [0, MAJ]],
-      [[[5, 2], [7, 2], [8, 2], [7, 2], [5, 2], [4, 2], [1, 4]], [5, MIN]],
-      [[[4, 2], [1, 2], [0, 4], [0, 8]], [0, MAJ]]] }
+      [[[0, 12], [null, 4]], [0, MIN]]] }
 ];
 
 let song = 0, bar = 0, loop = 0, bpm = SONGS[0].bpm, nextBarT = 0;
