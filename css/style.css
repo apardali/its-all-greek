@@ -982,3 +982,10 @@ body.onsetup #setup.stage{margin:0 auto!important;width:calc(100vw * 1030 / 1449
 /* Eight categories + Everything: 3×3 on TV, Everything full width on phones */
 #setup .gs-all{grid-column:1/-1}
 @media (min-aspect-ratio:4/3) and (min-width:900px){#setup .gs-all{grid-column:auto;font-size:calc(var(--v) * 1.5)}}
+
+/* Answers arrive one at a time after the reading time (see beginAnswers in game.js) */
+#opts .opt{transition:opacity .35s ease,transform .35s cubic-bezier(.2,.9,.3,1.2),background-color .2s,border-color .2s}
+#opts .opt.pending{opacity:0;transform:translateX(26px) scale(.96);pointer-events:none}
+#play.reading .timer div{animation:readPulse 1.4s ease-in-out infinite}
+@keyframes readPulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#opts .opt.pending{transform:none}}

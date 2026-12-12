@@ -35,7 +35,9 @@ It's a sister game of [Reel Smart](https://github.com/apardali/reel-smart) and [
 ## Playing
 1. **TV:** open the site (TV browser, or a laptop cast/HDMI to the TV) → **TV + phones** → category and difficulty → **Open the lobby**.
 2. **Phones:** open the same site → **Join a game** → name + room code (or scan the QR code).
-3. Everyone answers every question; faster right answers score more. The TV moves on by itself after each reveal.
+3. Each question appears on its own first, with time to read it (about 2.5–7 seconds depending on its length; phones show the question with "Get ready…"). Then the four answers appear one at a time, and the clock starts once all four are showing.
+4. Everyone answers every question; faster right answers score more. The TV moves on by itself after each reveal.
+5. **Everything** deals an even mix: each question comes from whichever category has been used least so far, never the same category twice in a row. A 10-question game covers all eight categories.
 
 **One screen** mode is pass-and-play on a single device, with no phones needed.
 

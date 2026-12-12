@@ -1,10 +1,14 @@
 // Interface translations. Question and option translations live in q-<lang>.js.
-import QEL from "./q-el.js?v=1796900000";
-import QPT from "./q-pt.js?v=1796900000";
+import QEL from "./q-el.js?v=1797000000";
+import QPT from "./q-pt.js?v=1797000000";
 const QD = { el: QEL, pt: QPT };
 export const LANGS = [["en", "English"], ["el", "Ελληνικά"], ["es", "Español"], ["fr", "Français"], ["pt", "Português"]];
 const D = {
 "el": {
+"Read the question… the answers are coming.": "Διάβασε την ερώτηση… οι απαντήσεις έρχονται.",
+"Read the question": "Διάβασε την ερώτηση",
+"Get ready…": "Ετοιμάσου…",
+"Your answer buttons will appear in a moment.": "Τα κουμπιά απαντήσεων θα εμφανιστούν σε λίγο.",
 "What Is It?": "Τι είναι;",
 "Diaspora Night": "Βραδιά της Διασποράς",
 "The hilarious Greek trivia game": "Το πιο αστείο ελληνικό κουίζ",
@@ -159,6 +163,10 @@ const D = {
 "Language": "Γλώσσα"
 },
 "es": {
+"Read the question… the answers are coming.": "Lee la pregunta… ya vienen las respuestas.",
+"Read the question": "Lee la pregunta",
+"Get ready…": "Prepárate…",
+"Your answer buttons will appear in a moment.": "Tus botones de respuesta aparecerán en un momento.",
 "What Is It?": "¿Qué es?",
 "Diaspora Night": "Noche de la diáspora",
 "The hilarious Greek trivia game": "El divertidísimo juego de preguntas griego",
@@ -313,6 +321,10 @@ const D = {
 "Language": "Idioma"
 },
 "fr": {
+"Read the question… the answers are coming.": "Lisez la question… les réponses arrivent.",
+"Read the question": "Lisez la question",
+"Get ready…": "Préparez-vous…",
+"Your answer buttons will appear in a moment.": "Vos boutons de réponse vont apparaître.",
 "What Is It?": "Qu’est-ce que c’est ?",
 "Diaspora Night": "Soirée de la diaspora",
 "The hilarious Greek trivia game": "Le quiz grec le plus drôle",
@@ -467,6 +479,10 @@ const D = {
 "Language": "Langue"
 },
 "pt": {
+"Read the question… the answers are coming.": "Leia a pergunta… as respostas já vêm.",
+"Read the question": "Leia a pergunta",
+"Get ready…": "Prepare-se…",
+"Your answer buttons will appear in a moment.": "Seus botões de resposta vão aparecer em instantes.",
 "What Is It?": "O que é?",
 "Diaspora Night": "Noite da diáspora",
 "The hilarious Greek trivia game": "O divertidíssimo jogo de perguntas grego",

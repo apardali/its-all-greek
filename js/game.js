@@ -1,6 +1,6 @@
-import { t, setLang, getLang, applyStatic, LANGS } from "./i18n.js?v=1796900000";
-import { music } from "./music.js?v=1796900000";
-import { Q, TOPICS } from "./questions.js?v=1796900000";
+import { t, setLang, getLang, applyStatic, LANGS } from "./i18n.js?v=1797000000";
+import { music } from "./music.js?v=1797000000";
+import { Q, TOPICS } from "./questions.js?v=1797000000";
 
 const slug = s => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
 { const used = {}; Q.forEach(q => { const b = slug(q.c + "-" + q.o[q.a]); used[b] = (used[b] || 0) + 1; q.id = used[b] > 1 ? b + "-" + used[b] : b }) } // ids stay unique when two questions share an answer
@@ -16,6 +16,7 @@ const show = id => {
   SCREENS.forEach(s => $(s).classList.toggle("hide", s !== id));
   document.body.classList.toggle("ingame", id === "play" || id === "lobby");
   document.body.classList.toggle("onsetup", id === "setup");
+  if (id !== "play") cancelStage();
   $("board").classList.toggle("hide", !(id === "play" || id === "end" || (id === "setup" && mode === "local")));
 };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
@@ -169,15 +170,16 @@ function mixDeck(list, n) {
   const pool0 = shuffle(list.slice());
   const seen = new Set(), first = [], rest = [];
   for (const q of pool0) { const k = q.clip || q.e || q.id; (seen.has(k) ? rest : first).push(q); seen.add(k) }
-  // Mix it up: never the same kind of question twice in a row, and avoid the same franchise back to back.
-  // Kinds are picked at random, weighted by the square root of how many questions they have, so big kinds don't dominate.
+  // Mix it up evenly: each pick comes from whichever category has been used least so far (ties broken at random),
+  // never the same category twice in a row, and avoiding the same franchise back to back. So "Everything" covers
+  // every category before any repeats, however many questions each category has.
   const groups = new Map(); for (const q of first) { if (!groups.has(q.c)) groups.set(q.c, []); groups.get(q.c).push(q) }
-  const fr = q => q.f || q.c, out = []; let lastC = null, lastF = null;
+  const fr = q => q.f || q.c, out = [], used = new Map(); let lastC = null, lastF = null;
   while (out.length < n && groups.size) {
     let cands = [...groups.entries()].filter(([c]) => c !== lastC); if (!cands.length) cands = [...groups.entries()];
-    const w = cands.map(([, a]) => Math.sqrt(a.length)); let r = Math.random() * w.reduce((s, x) => s + x, 0), k = 0;
-    while (k < w.length - 1 && r > w[k]) { r -= w[k]; k++ }
-    const [c, arr] = cands[k]; let j = arr.findIndex(q => fr(q) !== lastF); if (j < 0) j = 0;
+    const least = Math.min(...cands.map(([c]) => used.get(c) || 0));
+    cands = cands.filter(([c]) => (used.get(c) || 0) === least);
+    const [c, arr] = cands[Math.floor(Math.random() * cands.length)]; used.set(c, (used.get(c) || 0) + 1); let j = arr.findIndex(q => fr(q) !== lastF); if (j < 0) j = 0;
     const q = arr.splice(j, 1)[0]; if (!arr.length) groups.delete(c);
     out.push(q); lastC = q.c; lastF = fr(q);
   }
@@ -340,10 +342,31 @@ vid.addEventListener("playing", () => media.onPlaying());
 vid.addEventListener("ended", () => media.onEnded());
 vid.addEventListener("error", () => { if (vid.getAttribute("src")) media.onError() });
 $("revealBtn").addEventListener("click", () => { media.pause(); beginAnswers() });
+// Answers come in one at a time: first the question alone, with time to read it (about 2.5–7 s depending on its
+// length), then the four answers slide in one after another, and only then does the clock start.
+// Speed scoring counts from the moment all four answers are showing.
+const OPT_GAP = 0.75; let staging = false, stageTok = 0, stageTimers = [];
+function readSecs(q) { const w = String(t(q.q)).trim().split(/\s+/).length; return Math.min(7, Math.max(2.5, 1.2 + w * 0.27)) }
+function cancelStage() { stageTok++; staging = false; stageTimers.forEach(clearTimeout); stageTimers = [] }
 function beginAnswers() {
-  if (answering) return; answering = true;
+  if (answering || staging) return;
   // Clip questions come after the clip, so give a little longer to think back (BASE_T + 5 s).
-  if (!$("screen").classList.contains("hide")) { T = BASE_T + 5; media.pause() } if (mode === "host") hostBeginAnswer(); else startTimer(null, () => answer(-1)) }
+  if (!$("screen").classList.contains("hide")) { T = BASE_T + 5; media.pause() }
+  const q = deck[idx], opts = [...$("opts").children], tok = ++stageTok;
+  staging = true; stageTimers.forEach(clearTimeout); stageTimers = [];
+  $("qtext").textContent = t(q.q); $("revealBtn").classList.add("hide"); $("answerArea").classList.remove("hide");
+  $("bar").style.width = "100%"; $("play").classList.add("reading");
+  opts.forEach(b => b.classList.add("pending"));
+  $("result").textContent = t("Read the question… the answers are coming.");
+  if (mode === "host") { H.phase = "read"; $("turn").textContent = t("Read the question"); hostWrite() }
+  const read = readSecs(q) * 1000, gap = OPT_GAP * 1000;
+  opts.forEach((b, i) => stageTimers.push(setTimeout(() => { if (tok === stageTok) b.classList.remove("pending") }, read + i * gap)));
+  stageTimers.push(setTimeout(() => {
+    if (tok !== stageTok) return;
+    staging = false; answering = true; $("play").classList.remove("reading"); $("result").textContent = "";
+    if (mode === "host") hostBeginAnswer(); else startTimer(null, () => answer(-1));
+  }, read + (opts.length - 1) * gap + 450));
+}
 
 /* ---------- one-screen mode ---------- */
 function startLocal() {
@@ -353,7 +376,7 @@ function startLocal() {
   players.forEach(p => p.s = 0); idx = 0; show("play"); ask();
 }
 function ask() {
-  const q = deck[idx], p = idx % players.length; locked = false; answering = false; clearInterval(timer);
+  const q = deck[idx], p = idx % players.length; locked = false; answering = false; clearInterval(timer); cancelStage();
   renderBoard(p);
   if (!paintQuestion(q, t("Question {i} of {n}", { i: idx + 1, n: deck.length }), t("{name}, you're up", { name: players[p].n }), false)) beginAnswers();
 }
@@ -485,7 +508,7 @@ function hostStart() {
 }
 function hostAsk() {
   clearTimeout(autoNext); clearInterval(timer);
-  H.i = idx; H.answers = {}; H.gains = {}; locked = false; answering = false;
+  H.i = idx; H.answers = {}; H.gains = {}; locked = false; answering = false; cancelStage();
   show("play");
   const hasC = paintQuestion(deck[idx], t("Question {i} of {n}", { i: idx + 1, n: deck.length }), hasClip(deck[idx]) ? t("Eyes on the screen") : t("Answer on your phone"), true);
   renderHostBoard();
@@ -531,6 +554,7 @@ function buildState() {
   const st = { code: H.code, rid: H.rid, phase: H.phase, i: H.i, total: deck.length, lang: getLang(),
     players: [...H.players.values()].map(p => ({ k: p.k, n: p.n, s: p.s, a: p.k in H.answers, g: (H.gains[p.k] || {}).g || 0, r: !!(H.gains[p.k] || {}).r })) };
   if (q && st.phase === "watch") st.q = { c: q.c }; // nothing to give away while the clip plays
+  if (q && st.phase === "read") st.q = { c: q.c, q: q.q, pic: q.img ? 1 : 0 }; // the question, but no answers yet
   if (q && (st.phase === "answer" || st.phase === "reveal")) { st.q = { c: q.c, q: q.q, o: q.o, pic: q.img ? 1 : 0 }; if (st.phase === "reveal") { st.correct = q.a; if (q.fact) st.q.fact = q.fact } }
   return st;
 }
@@ -591,6 +615,7 @@ function renderPhone() {
   }
   const head = `<div class="note" style="margin:10px 0 0">${esc(t("Question {i} of {n}", { i: st.i + 1, n: st.total }))} · ${esc(st.q ? t(st.q.c) : "")}</div>`;
   if (st.phase === "watch") { b.innerHTML = head + msg(t("Watch the clip on the TV…"), t("Your answers will appear here.")); return }
+  if (st.phase === "read") { b.innerHTML = head + `<div class="q" style="margin-top:8px">${esc(t(st.q.q))}</div>${st.q.pic ? `<div class="note" style="margin:4px 0 0">${esc(t("Look at the picture on the TV."))}</div>` : ""}` + msg(t("Get ready…"), t("Your answer buttons will appear in a moment.")); P.sig = ""; return }
   const key = st.rid + ":" + st.i, mine = P.mine[key];
   const sig = st.phase + "|" + key + "|" + mine + "|" + (me && me.a);
   if (st.phase === "answer" && P.sig === sig && b.children.length) return;
