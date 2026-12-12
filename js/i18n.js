@@ -1,6 +1,6 @@
 // Interface translations. Question and option translations live in q-<lang>.js.
-import QEL from "./q-el.js?v=1796600000";
-import QPT from "./q-pt.js?v=1796600000";
+import QEL from "./q-el.js?v=1796700000";
+import QPT from "./q-pt.js?v=1796700000";
 const QD = { el: QEL, pt: QPT };
 export const LANGS = [["en", "English"], ["el", "Ελληνικά"], ["es", "Español"], ["fr", "Français"], ["pt", "Português"]];
 const D = {

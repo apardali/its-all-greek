@@ -1,6 +1,6 @@
-import { t, setLang, getLang, applyStatic, LANGS } from "./i18n.js?v=1796600000";
-import { music } from "./music.js?v=1796600000";
-import { Q, TOPICS } from "./questions.js?v=1796600000";
+import { t, setLang, getLang, applyStatic, LANGS } from "./i18n.js?v=1796700000";
+import { music } from "./music.js?v=1796700000";
+import { Q, TOPICS } from "./questions.js?v=1796700000";
 
 const slug = s => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
 { const used = {}; Q.forEach(q => { const b = slug(q.c + "-" + q.o[q.a]); used[b] = (used[b] || 0) + 1; q.id = used[b] > 1 ? b + "-" + used[b] : b }) } // ids stay unique when two questions share an answer
