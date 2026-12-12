@@ -1,14 +1,17 @@
-// Background music: three original tunes in Greek dance styles, played live with Web Audio
+// Background music: three original tunes in Greek dance styles, made in the browser with Web Audio
 // (no audio files, nothing to license). They rotate in this order while the game is on:
 //   1. "Kalamatianos"     – the 7/8 (3+2+2) circle dance, G major.
 //   2. "Tsifteteli"       – hijaz on D over a doumbek groove.
 //   3. "Village Sirtaki"  – hasapiko/sirtaki in 2/4, D minor. Starts slow and speeds up every time round,
-//                           with handclaps once it gets fast, then starts over slowly.
+//                           with handclaps once it gets fast.
 // Instruments: bouzouki (double-course pluck with tremolo on long notes), rhythm bouzouki, bass,
 // doumbek (dum / tek) and claps.
-const VOL = 0.34;
-let ctx = null, master = null, bus = null, rev = null, timer = null;
-let wanted = false, ducked = false, muted = false;
+//
+// Smooth playback: each tune (and each Sirtaki tempo) is drawn ONCE into a sound clip, in quiet moments,
+// then the clips are simply queued back to back. Nothing is built note-by-note while the game runs,
+// so busy screens and slow TV browsers can't make it stutter.
+const VOL = 0.34, RATE = 32000;
+let ctx = null, master = null, wanted = false, ducked = false, muted = false;
 try { muted = localStorage.getItem("reelgreek-mute") === "1" } catch (e) { }
 
 const D4 = 293.66, hz = st => D4 * Math.pow(2, st / 12);
@@ -39,7 +42,7 @@ const SONGS = [
       [[[10, 2], [8, 2], [7, 2], [8, 2], [7, 8]], [0, MAJ]],
       [[[5, 2], [7, 2], [8, 2], [7, 2], [5, 2], [4, 2], [1, 4]], [5, MIN]],
       [[[4, 2], [1, 2], [0, 4], [0, 8]], [0, MAJ]]] },
-  { name: "Village Sirtaki", unitsPerBar: 16, unit: 1 / 4, bpm: 88, accel: 10, maxBpm: 152, loops: 7,
+  { name: "Village Sirtaki", unitsPerBar: 16, unit: 1 / 4, bpm: 88, accel: 16, maxBpm: 152, loops: 5,
     drums: "D...t.t.D...t.tt", bass: [0, 8], chordAt: [4, 12],
     bars: [
       [[[7, 4], [12, 2], [10, 2], [8, 2], [7, 2], [5, 2], [7, 2]], [0, MIN]],
@@ -61,97 +64,158 @@ const SONGS = [
       [[[0, 12], [null, 4]], [0, MIN]]] }
 ];
 
-let song = 0, bar = 0, loop = 0, bpm = SONGS[0].bpm, nextBarT = 0;
+// The running order: Kalamatianos ×4, Tsifteteli ×4, then the Sirtaki once at each tempo (getting faster).
+const PLAN = [];
+SONGS.forEach((S, si) => {
+  if (S.accel) { for (let b = S.bpm; ; b = Math.min(S.maxBpm, b + S.accel)) { PLAN.push({ si, bpm: b, gap: 0 }); if (b >= S.maxBpm) break } }
+  else for (let i = 0; i < S.loops; i++) PLAN.push({ si, bpm: S.bpm, gap: 0 });
+  PLAN[PLAN.length - 1].gap = 60 / PLAN[PLAN.length - 1].bpm; // a beat's breath between tunes
+});
 
-function impulse(sec, decay) { const r = ctx.sampleRate, l = Math.floor(r * sec), b = ctx.createBuffer(2, l, r); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < l; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / l, decay) } return b }
-let noiseBuf = null;
-function noise() { if (noiseBuf) return noiseBuf; const l = ctx.sampleRate; noiseBuf = ctx.createBuffer(1, l, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < l; i++) d[i] = Math.random() * 2 - 1; return noiseBuf }
-
-// Bouzouki: three metal courses (two detuned saws + an octave), bright attack, quick decay.
-function pluck(f, t, dur, gain, bright = 5200) {
-  const g = ctx.createGain(), lp = ctx.createBiquadFilter();
-  lp.type = "lowpass"; lp.Q.value = 3; lp.frequency.setValueAtTime(bright, t); lp.frequency.exponentialRampToValueAtTime(900, t + dur);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .003); g.gain.exponentialRampToValueAtTime(.0004, t + dur);
-  [[f, -5, "sawtooth", .45], [f, 6, "sawtooth", .45], [f * 2, 0, "triangle", .3]].forEach(([fr, dt, type, v]) => {
-    const o = ctx.createOscillator(); o.type = type; o.frequency.value = fr; o.detune.value = dt;
-    const og = ctx.createGain(); og.gain.value = v; o.connect(og); og.connect(lp); o.start(t); o.stop(t + dur + .05);
-  });
-  lp.connect(g); g.connect(bus);
-}
-// A melody note: short notes are single picks; long notes get the bouzouki tremolo.
-function melodyNote(n, t, sec) {
-  const f = hz(n + 12);
-  if (sec < .32) { pluck(f, t, Math.max(.18, sec * 1.4), .17); return }
-  const step = .065; let k = 0;
-  for (let x = 0; x < sec - .02; x += step, k++) pluck(f, t + x, .16, k ? .1 + .03 * Math.sin(k) : .18);
-}
-function bass(f, t, gain = .5) {
-  const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter(); o.type = "triangle"; o.frequency.value = f; lp.type = "lowpass"; lp.frequency.value = 700;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + .34);
-  o.connect(lp); lp.connect(g); g.connect(bus); o.start(t); o.stop(t + .4);
-}
-function chord([root, q], t, gain = .055) { q.forEach((iv, i) => pluck(hz(root + iv), t + i * .008, .2, gain, 3200)) }
-// Doumbek: "dum" is the deep centre hit, "tek" the bright rim hit.
-function dum(t, gain = .5) {
-  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine";
-  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(58, t + .18);
-  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); g.connect(bus); o.start(t); o.stop(t + .32);
-}
-function tek(t, gain = .22, f = 4200) {
-  const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise();
-  bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 1.4;
-  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + .06);
-  s.connect(bp); bp.connect(g); g.connect(bus); s.start(t, Math.random() * .5); s.stop(t + .08);
-}
-function clap(t, gain = .16) { [0, .012, .024].forEach(d => tek(t + d, gain, 1500)) }
-
-function scheduleBar(t) {
-  const S = SONGS[song], [mel, ch] = S.bars[bar];
-  const u = 60 / bpm * S.unit; // seconds per unit
-  // melody
-  let x = 0; mel.forEach(([n, d]) => { if (n !== null) melodyNote(n, t + x * u, d * u); x += d });
-  // bass (root, and the fifth on later hits) and offbeat chords
-  S.bass.forEach((pos, i) => bass(hz(ch[0] - 24 + (i % 2 ? 7 : 0)), t + pos * u));
-  S.chordAt.forEach(pos => chord(ch, t + pos * u));
-  if (S.unitsPerBar === 16) [2, 6, 10, 14].forEach(pos => chord(ch, t + pos * u, .03));
-  // drums
-  [...S.drums].forEach((c, i) => { if (c === "D") dum(t + i * u); else if (c === "t") tek(t + i * u) });
-  // the sirtaki gets claps on the off-beats once it's going fast
-  if (S.accel && bpm >= 126) [4, 12].forEach(pos => clap(t + pos * u));
-  // advance
-  const len = S.unitsPerBar * u;
-  bar++;
-  if (bar >= S.bars.length) {
-    bar = 0; loop++;
-    if (S.accel && bpm < S.maxBpm) bpm = Math.min(S.maxBpm, bpm + S.accel);
-    if (loop >= S.loops) { song = (song + 1) % SONGS.length; loop = 0; bpm = SONGS[song].bpm; return len + 60 / bpm } // a beat's breath between tunes
+/* ---------- instruments: drawn sample by sample straight into the clip (fast, no audio graph) ---------- */
+const TAU = Math.PI * 2;
+function kit(buf) {
+  const N = buf.length, R = RATE;
+  const at = t => Math.round(t * R);
+  // Bouzouki: three metal courses (two detuned saws + an octave triangle), bright attack, quick decay,
+  // through a lowpass that closes as the note dies.
+  function pluck(f, t, dur, gain, bright = 5200) {
+    const i0 = at(t), n = Math.min(at(dur + .03), N - i0); if (n <= 0) return;
+    const f1 = f * Math.pow(2, -5 / 1200) / R, f2 = f * Math.pow(2, 6 / 1200) / R, f3 = 2 * f / R;
+    let p1 = Math.random(), p2 = Math.random(), p3 = 0, y = 0;
+    const att = .003 * R, k = Math.log(.0004 / gain) / (dur * R), fc0 = bright, fcK = Math.log(900 / bright) / (dur * R);
+    for (let i = 0; i < n; i++) {
+      p1 += f1; p2 += f2; p3 += f3; p1 -= p1 | 0; p2 -= p2 | 0; p3 -= p3 | 0;
+      const x = .45 * (2 * p1 - 1) + .45 * (2 * p2 - 1) + .3 * (4 * Math.abs(p3 - .5) - 1);
+      const fc = fc0 * Math.exp(fcK * Math.min(i, dur * R)); y += (1 - Math.exp(-TAU * fc / R)) * (x - y);
+      const env = i < att ? gain * i / att : gain * Math.exp(k * (i - att));
+      buf[i0 + i] += y * env;
+    }
   }
-  return len;
+  function noiseHit(t, gain, dec, lo, hi) {
+    const i0 = at(t), n = Math.min(at(dec * 1.3), N - i0); let a = 0, b = 0, prev = 0;
+    const al = 1 - Math.exp(-TAU * hi / R), ah = Math.exp(-TAU * lo / R);
+    for (let i = 0; i < n; i++) {
+      const x = Math.random() * 2 - 1; a += al * (x - a); b = ah * (b + a - prev); prev = a;
+      buf[i0 + i] += b * gain * Math.exp(-6.9 * i / (dec * R)) * 2.2;
+    }
+  }
+  return {
+    // A melody note: short notes are single picks; long notes get the bouzouki tremolo.
+    note(n, t, sec) {
+      const f = hz(n + 12);
+      if (sec < .32) { pluck(f, t, Math.max(.18, sec * 1.4), .17); return }
+      let k = 0; for (let x = 0; x < sec - .02; x += .065, k++) pluck(f, t + x, .16, k ? .1 + .03 * Math.sin(k) : .18);
+    },
+    bass(f, t, gain = .5) {
+      const i0 = at(t), n = Math.min(at(.4), N - i0); let p = 0, y = 0; const al = 1 - Math.exp(-TAU * 700 / R);
+      for (let i = 0; i < n; i++) {
+        p += f / R; p -= p | 0; const x = 4 * Math.abs(p - .5) - 1; y += al * (x - y);
+        const env = i < .008 * R ? gain * i / (.008 * R) : gain * Math.exp(-6.9 * (i - .008 * R) / (.34 * R));
+        buf[i0 + i] += y * env;
+      }
+    },
+    chord([root, q], t, gain = .055) { q.forEach((iv, i) => pluck(hz(root + iv), t + i * .008, .2, gain, 3200)) },
+    // Doumbek: "dum" is the deep centre hit, "tek" the bright rim hit.
+    dum(t, gain = .5) {
+      const i0 = at(t), n = Math.min(at(.32), N - i0); let p = 0;
+      for (let i = 0; i < n; i++) {
+        const f = 58 + 92 * Math.exp(-i / (.06 * R)); p += f / R;
+        buf[i0 + i] += Math.sin(TAU * p) * gain * Math.exp(-6.9 * i / (.3 * R));
+      }
+    },
+    tek(t, gain = .22) { noiseHit(t, gain, .06, 2500, 7000) },
+    clap(t, gain = .16) { [0, .012, .024].forEach(d => noiseHit(t + d, gain, .07, 900, 2600)) }
+  };
 }
-function tick() { while (nextBarT < ctx.currentTime + .4) nextBarT += scheduleBar(nextBarT) }
+// A little room: Schroeder reverb (4 combs + 2 allpasses) mixed in quietly.
+function reverb(x, wet = .18) {
+  const R = RATE, out = new Float32Array(x.length), combs = [.0297, .0371, .0411, .0437].map(d => ({ b: new Float32Array(Math.round(d * R)), i: 0 }));
+  const aps = [.005, .0017].map(d => ({ b: new Float32Array(Math.round(d * R)), i: 0 }));
+  for (let n = 0; n < x.length; n++) {
+    let s = 0; for (const c of combs) { const y = c.b[c.i]; c.b[c.i] = x[n] + y * .77; c.i = (c.i + 1) % c.b.length; s += y }
+    s *= .25; for (const a of aps) { const y = a.b[a.i]; const v = s + y * .7; a.b[a.i] = v; s = y - .7 * v; a.i = (a.i + 1) % a.b.length }
+    out[n] = x[n] * .9 + s * wet;
+  }
+  return out;
+}
+// Length in seconds of one time through a tune at a tempo.
+const loopLen = (S, bpm) => S.bars.length * S.unitsPerBar * 60 / bpm * S.unit;
+// Record one time through a tune into a sound clip. Rendering waits for a quiet moment so the game never hitches.
+const cache = new Map();
+const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 400 }) : setTimeout(r, 30)));
+function render(si, bpm) {
+  const key = si + "@" + bpm; if (cache.has(key)) return cache.get(key);
+  const out = (async () => {
+    await idle();
+    const S = SONGS[si], len = loopLen(S, bpm), u = 60 / bpm * S.unit, barLen = S.unitsPerBar * u;
+    const raw = new Float32Array(Math.ceil((len + 1.2) * RATE)), k = kit(raw);
+    for (let b = 0; b < S.bars.length; b++) {
+      if (b && b % 4 === 0) await idle(); // a few bars at a time, so the game never pauses
+      const [mel, ch] = S.bars[b], t = .02 + b * barLen;
+      let x = 0; mel.forEach(([n, d]) => { if (n !== null) k.note(n, t + x * u, d * u); x += d });
+      S.bass.forEach((pos, i) => k.bass(hz(ch[0] - 24 + (i % 2 ? 7 : 0)), t + pos * u));
+      S.chordAt.forEach(pos => k.chord(ch, t + pos * u));
+      if (S.unitsPerBar === 16) [2, 6, 10, 14].forEach(pos => k.chord(ch, t + pos * u, .03));
+      [...S.drums].forEach((c2, i) => { if (c2 === "D") k.dum(t + i * u); else if (c2 === "t") k.tek(t + i * u) });
+      if (S.accel && bpm >= 126) [4, 12].forEach(pos => k.clap(t + pos * u));
+    }
+    await idle();
+    const wetMix = reverb(raw), buf = ctx.createBuffer(1, wetMix.length, RATE); buf.getChannelData(0).set(wetMix);
+    return { buf, len };
+  })();
+  cache.set(key, out); return out;
+}
+
+/* ---------- playback: queue the recorded clips back to back ---------- */
+let step = 0, nextAt = 0, live = [], pump = null, gen = 0;
+function prefetch(n) { for (let i = 0; i < n; i++) { const it = PLAN[(step + i) % PLAN.length]; render(it.si, it.bpm) } }
+async function queueNext(g) {
+  const it = PLAN[step % PLAN.length];
+  let clip; try { clip = await render(it.si, it.bpm) } catch (e) { return false }
+  if (g !== gen || !ctx) return false;
+  const src = ctx.createBufferSource(); src.buffer = clip.buf; src.connect(master);
+  const at = Math.max(nextAt, ctx.currentTime + .05);
+  src.start(at); live.push(src); src.onended = () => { live = live.filter(x => x !== src) };
+  nextAt = at + clip.len + it.gap; step++; prefetch(2);
+  return true;
+}
+// Keep at least 3 seconds of music queued ahead (one top-up at a time).
+let filling = false;
+async function fill(g) {
+  if (filling) return; filling = true;
+  try { while (g === gen && ctx && nextAt - ctx.currentTime < 3) { if (!(await queueNext(g))) break } } finally { filling = false }
+}
+function startPlayback() {
+  if (pump) return; const g = ++gen; nextAt = ctx.currentTime + .1;
+  fill(g); pump = setInterval(() => fill(g), 500);
+}
+function stopPlayback() {
+  gen++; clearInterval(pump); pump = null;
+  const t = ctx.currentTime; live.forEach(s => { try { s.stop(t + .05) } catch (e) { } }); live = [];
+}
 function init() {
   if (ctx) return true;
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   ctx = new AC();
   master = ctx.createGain(); master.gain.value = 0;
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; master.connect(comp); comp.connect(ctx.destination);
-  bus = ctx.createGain(); bus.gain.value = 1;
-  const dry = ctx.createGain(); dry.gain.value = .9; const wet = ctx.createGain(); wet.gain.value = .18; rev = ctx.createConvolver(); rev.buffer = impulse(1.4, 3);
-  bus.connect(dry); bus.connect(rev); rev.connect(wet); dry.connect(master); wet.connect(master);
-  nextBarT = ctx.currentTime + .3;
+  prefetch(2);
   return true;
 }
+let stopT = null;
 function apply() {
   if (!ctx) return;
   const on = wanted && !ducked && !muted && !document.hidden, t = ctx.currentTime;
   master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t);
+  clearTimeout(stopT);
   if (on) {
     if (ctx.state === "suspended") ctx.resume();
-    if (!timer) { nextBarT = Math.max(nextBarT, ctx.currentTime + .1); timer = setInterval(tick, 120) }
+    startPlayback();
     master.gain.linearRampToValueAtTime(VOL, t + 1.2);
   } else {
     master.gain.linearRampToValueAtTime(0, t + .6);
-    if (timer) { const tm = timer; timer = null; setTimeout(() => clearInterval(tm), 700) }
+    stopT = setTimeout(stopPlayback, 700);
   }
 }
 // Browsers only allow sound after the first tap or key press (the "Ela mesa!" button counts).
@@ -170,7 +234,9 @@ export const music = {
   toggle() { music.setMuted(!muted) },
   onChange(f) { listeners.add(f) },
   // Skip to the next tune (handy for testing: __music.next()).
-  next() { song = (song + 1) % SONGS.length; bar = 0; loop = 0; bpm = SONGS[song].bpm },
-  state: () => ({ playing: !!timer, gain: master ? +master.gain.value.toFixed(3) : 0, wanted, ducked, muted, tune: SONGS[song].name, bpm, bar, loop })
+  next() { const cur = PLAN[(step - 1 + PLAN.length) % PLAN.length].si; while (PLAN[step % PLAN.length].si === cur) step++; if (pump) { stopPlayback(); startPlayback() } },
+  // Time how long each clip takes to prepare (testing).
+  async bench() { init(); const out = []; for (const it of PLAN) { const k = it.si + "@" + it.bpm; if (out.some(o => o.k === k)) continue; const t0 = performance.now(); await render(it.si, it.bpm); out.push({ k, tune: SONGS[it.si].name, bpm: it.bpm, ms: Math.round(performance.now() - t0) }) } return out },
+  state: () => { const it = PLAN[(step - 1 + PLAN.length) % PLAN.length]; return { playing: !!pump, gain: master ? +master.gain.value.toFixed(3) : 0, wanted, ducked, muted, tune: SONGS[it.si].name, bpm: it.bpm, queuedAhead: ctx ? +(nextAt - ctx.currentTime).toFixed(1) : 0 } }
 };
 window.__music = music;

@@ -1,6 +1,6 @@
-import { t, setLang, getLang, applyStatic, LANGS } from "./i18n.js?v=1797000000";
-import { music } from "./music.js?v=1797000000";
-import { Q, TOPICS } from "./questions.js?v=1797000000";
+import { t, setLang, getLang, applyStatic, LANGS } from "./i18n.js?v=1797100000";
+import { music } from "./music.js?v=1797100000";
+import { Q, TOPICS } from "./questions.js?v=1797100000";
 
 const slug = s => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
 { const used = {}; Q.forEach(q => { const b = slug(q.c + "-" + q.o[q.a]); used[b] = (used[b] || 0) + 1; q.id = used[b] > 1 ? b + "-" + used[b] : b }) } // ids stay unique when two questions share an answer
@@ -227,7 +227,7 @@ function stopVideo() { media.stop() }
 function startTimer(onTick, onEnd) {
   $("qtext").textContent = t(deck[idx].q); $("revealBtn").classList.add("hide"); $("answerArea").classList.remove("hide");
   left = T; $("bar").style.width = "100%"; clearInterval(timer);
-  const fig = $("pic"); if (fig.classList.contains("reveal")) { fig.style.setProperty("--rt", (T * .8) + "s"); fig.classList.remove("go", "clear"); void fig.offsetWidth; fig.classList.add("go") }
+
   timer = setInterval(() => { left -= .1; $("bar").style.width = Math.max(0, left / T * 100) + "%"; onTick && onTick(); if (left <= 0) onEnd() }, 100);
 }
 /* ---------- clip player: a video file, or a clip embedded from YouTube ---------- */
@@ -360,6 +360,13 @@ function beginAnswers() {
   $("result").textContent = t("Read the question… the answers are coming.");
   if (mode === "host") { H.phase = "read"; $("turn").textContent = t("Read the question"); hostWrite() }
   const read = readSecs(q) * 1000, gap = OPT_GAP * 1000;
+  // Picture-round questions start sharpening the moment the question appears, and finish at about 80% of the
+  // answer time: reading time + answers arriving + most of the clock.
+  const fig = $("pic");
+  if (fig.classList.contains("reveal")) {
+    const total = (read + (opts.length - 1) * gap + 450) / 1000 + T * .8;
+    fig.style.setProperty("--rt", total + "s"); fig.classList.remove("go", "clear"); void fig.offsetWidth; fig.classList.add("go");
+  }
   opts.forEach((b, i) => stageTimers.push(setTimeout(() => { if (tok === stageTok) b.classList.remove("pending") }, read + i * gap)));
   stageTimers.push(setTimeout(() => {
     if (tok !== stageTok) return;
